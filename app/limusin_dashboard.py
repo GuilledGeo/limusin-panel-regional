@@ -34,7 +34,7 @@ from config.settings import (
 )
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LOGO_PATH = os.path.join(REPO_ROOT, "Logo_ixorigue-BpQt6KE7.png")
+LOGO_PATH = os.path.join(REPO_ROOT, "logo_cowpro.png")
 PROMPTS_DIR = os.path.join(REPO_ROOT, "docs", "prompts")
 
 # Qué prompt de docs/prompts/recomendaciones_prompt_{tier}_model.md usar
