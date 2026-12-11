@@ -19,6 +19,14 @@ import urllib.request
 
 import pandas as pd
 import plotly.express as px
+# Marca CowPro (Figtree y colores): kit en cowpro_marca/
+import sys as _cp_sys, pathlib as _cp_path
+for _cp in _cp_path.Path(__file__).resolve().parents:
+    if (_cp / "cowpro_marca").is_dir():
+        _cp_sys.path.append(str(_cp))
+        import cowpro_marca
+        cowpro_marca.aplicar()
+        break
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -54,10 +62,10 @@ MODEL_TIERS = {
 CCAA_GEOJSON_URL = "https://raw.githubusercontent.com/codeforgermany/click_that_hood/main/public/data/spain-communities.geojson"
 PROV_GEOJSON_URL = "https://raw.githubusercontent.com/codeforgermany/click_that_hood/main/public/data/spain-provinces.geojson"
 
-MUTED = "#898781"
-NO_DATA_COLOR = "#e4e2dc"
-BRAND_GREEN = "#8dc63f"
-INK = "#0b0b0b"
+MUTED = "#8E8E8E"
+NO_DATA_COLOR = "#E8EAEA"
+BRAND_GREEN = "#82A046"
+INK = "#303030"
 
 # Altura compartida por mapa, ranking y chat de Limusin GPT — pensada para
 # que el dashboard completo quepa en una pantalla típica sin necesidad de
@@ -316,7 +324,7 @@ def render_interactive_map(gran_key: str, metric_key: str, selected_keys: list[s
             hover_extra += "<br>%% partos &lt;365 días: %{customdata[2]}%"
         fig.add_trace(go.Choropleth(
             geojson=geojson, locations=df["key"], featureidkey=f"properties.{gran['id_field']}",
-            z=df["valor"], colorscale=cfg["colorscale"], marker_line_color="#fcfcfb", marker_line_width=0.8,
+            z=df["valor"], colorscale=cfg["colorscale"], marker_line_color="#FFFFFF", marker_line_width=0.8,
             colorbar=dict(title=cfg["unit"], thickness=14, len=0.75),
             customdata=df[custom_cols].values,
             hovertemplate="<b>%{customdata[0]}</b><br>" + cfg["hover_value_label"] + ": %{z:.1f}" + cfg["value_suffix"]
@@ -333,7 +341,7 @@ def render_interactive_map(gran_key: str, metric_key: str, selected_keys: list[s
             geojson=geojson, locations=excluded, featureidkey=f"properties.{gran['id_field']}",
             z=[0] * len(excluded), showscale=False,
             colorscale=[[0, NO_DATA_COLOR], [1, NO_DATA_COLOR]],
-            marker_line_color="#fcfcfb", marker_line_width=0.8,
+            marker_line_color="#FFFFFF", marker_line_width=0.8,
             hovertemplate="<b>%{location}</b><br>fuera del filtro<extra></extra>",
         ))
 
@@ -346,7 +354,7 @@ def render_interactive_map(gran_key: str, metric_key: str, selected_keys: list[s
             geojson=geojson, locations=no_data, featureidkey=f"properties.{gran['id_field']}",
             z=[0] * len(no_data), showscale=False,
             colorscale=[[0, NO_DATA_COLOR], [1, NO_DATA_COLOR]],
-            marker_line_color="#fcfcfb", marker_line_width=0.8,
+            marker_line_color="#FFFFFF", marker_line_width=0.8,
             hovertemplate="<b>%{location}</b><br>Sin datos (sin ganaderías Limousin)<extra></extra>",
         ))
 
@@ -555,7 +563,7 @@ def render_facts_deterministico(facts: list[dict], gran_key: str) -> list[str]:
             pct_txt = f" y un **{f['pct_365']:.1f}%** de intervalos menores a 365 días" if f["pct_365"] is not None else ""
             if f["tramo"] == "candidata_descarte":
                 out.append(
-                    f"🔴 Las {ganaderias} registran el intervalo entre partos más largo del conjunto: "
+                    f"Las {ganaderias} registran el intervalo entre partos más largo del conjunto: "
                     f"**{f['valor']:.0f} días**{pct_txt}. Al superar los 450 días, sus vacas entran en el rango de "
                     f"repetidora crónica, donde el cálculo económico cambia — mantenerlas a la espera de que "
                     f"vuelvan a parir puede no compensar frente a su valor de venta como animal de abasto. "
@@ -564,7 +572,7 @@ def render_facts_deterministico(facts: list[dict], gran_key: str) -> list[str]:
                 )
             elif f["tramo"] == "pierde_productividad":
                 out.append(
-                    f"🟠 Las {ganaderias} tienen un intervalo de **{f['valor']:.0f} días**{pct_txt}, ya por encima "
+                    f"Las {ganaderias} tienen un intervalo de **{f['valor']:.0f} días**{pct_txt}, ya por encima "
                     f"del objetivo de 365. En este tramo (400-450 días) las vacas siguen siendo productivas pero "
                     f"darán menos terneros a lo largo de su vida que con un ciclo anual, con el mismo coste de "
                     f"mantenimiento. **Recomendación:** vigilar de cerca el manejo reproductivo antes de que "
@@ -572,7 +580,7 @@ def render_facts_deterministico(facts: list[dict], gran_key: str) -> list[str]:
                 )
             else:
                 out.append(
-                    f"✅ El intervalo entre partos más largo de este conjunto está en las {ganaderias} "
+                    f"El intervalo entre partos más largo de este conjunto está en las {ganaderias} "
                     f"(**{f['valor']:.0f} días**{pct_txt}), todavía dentro de un rango aceptable, sin alarma de "
                     f"descarte por ahora."
                 )
@@ -580,7 +588,7 @@ def render_facts_deterministico(facts: list[dict], gran_key: str) -> list[str]:
             ganaderias = _ganaderias_de(f["region"], f["key"], gran_key)
             pct_txt = f" y un **{f['pct_365']:.1f}%** de intervalos menores a 365 días" if f["pct_365"] is not None else ""
             out.append(
-                f"👀 Vigilar el manejo posparto en las {ganaderias}, que tienen un intervalo de "
+                f"Vigilar el manejo posparto en las {ganaderias}, que tienen un intervalo de "
                 f"**{f['valor']:.0f} días**{pct_txt}, lo que sugiere una oportunidad de mejora en nutrición y "
                 f"sanidad para acortar el intervalo entre partos."
             )
@@ -589,7 +597,7 @@ def render_facts_deterministico(facts: list[dict], gran_key: str) -> list[str]:
             ganaderias_mejor = _ganaderias_de(f["region_mejor"], f["key_mejor"], gran_key)
             gap = f["valor_mejor"] - f["valor_peor"]
             out.append(
-                f"🎯 Las {ganaderias_peor} paren solo el **{f['valor_peor']:.1f}%** de sus nodrizas al año, frente "
+                f"Las {ganaderias_peor} paren solo el **{f['valor_peor']:.1f}%** de sus nodrizas al año, frente "
                 f"al **{f['valor_mejor']:.1f}%** de las {ganaderias_mejor} — **{gap:.1f} puntos** de diferencia "
                 f"(n={f['n_peor']}). Cada vaca que no pare sigue comiendo y ocupando pasto sin generar ningún "
                 f"ingreso ese año: es el mayor punto de fuga de rentabilidad de la cría extensiva. "
@@ -599,7 +607,7 @@ def render_facts_deterministico(facts: list[dict], gran_key: str) -> list[str]:
         elif f["tipo"] == "detalle_provincia":
             ccaa_nombre = f["region_ccaa"]
             out.append(
-                f"🔍 Bajando a nivel provincia dentro de {ccaa_nombre} (**{f['valor_ccaa']:.1f}%** de parición): "
+                f"Bajando a nivel provincia dentro de {ccaa_nombre} (**{f['valor_ccaa']:.1f}%** de parición): "
                 f"la provincia que más arrastra el dato es **{f['region_prov']}** (**{f['valor_prov']:.1f}%**, "
                 f"n={f['n_prov']}) — ahí es donde priorizar el seguimiento, no en toda la comunidad por igual."
             )
@@ -610,11 +618,11 @@ def render_facts_deterministico(facts: list[dict], gran_key: str) -> list[str]:
             ganaderias = _ganaderias_de(f["region"], f["key"], gran_key)
             if f["valor_interparto"] is not None:
                 out.append(
-                    f"🏆 Las {ganaderias} lideran la parición (**{f['valor_paricion']:.1f}%**) y también rinden bien "
+                    f"Las {ganaderias} lideran la parición (**{f['valor_paricion']:.1f}%**) y también rinden bien "
                     f"en interpartos (**{f['valor_interparto']:.0f} días**) — referencia a estudiar."
                 )
             else:
-                out.append(f"🏆 Las {ganaderias} lideran la parición con un **{f['valor_paricion']:.1f}%** — referencia a estudiar.")
+                out.append(f"Las {ganaderias} lideran la parición con un **{f['valor_paricion']:.1f}%** — referencia a estudiar.")
     return out
 
 
@@ -646,7 +654,7 @@ def generate_ai_recommendations_v2(gran_key: str, view_context: str, offset: int
         answer = call_llm([{"role": "user", "content": prompt}], view_context, temperature=0.5)
     except Exception:
         return None
-    if answer.startswith("⚠️") or answer.startswith("⏳"):
+    if answer.startswith("Aviso:") or answer.startswith("Espera:"):
         return None
     lines = [l.strip(" -•").strip() for l in answer.splitlines() if l.strip(" -•").strip()]
     return lines[:3] if len(lines) >= 2 else None
@@ -676,7 +684,7 @@ def phrase_facts_with_ai(facts: list[dict], gran_key: str, view_context: str) ->
         answer = call_llm([{"role": "user", "content": prompt}], view_context, temperature=0.4)
     except Exception:
         return None
-    if answer.startswith("⚠️") or answer.startswith("⏳"):
+    if answer.startswith("Aviso:") or answer.startswith("Espera:"):
         return None
     lines = [l.strip(" -•").strip() for l in answer.splitlines() if l.strip(" -•").strip()]
     return lines[:3] if len(lines) >= 2 else None
@@ -814,7 +822,7 @@ def call_llm(messages: list, view_context: str = "", filtered_table: str = "", t
     try:
         if AI_PROVIDER == "groq":
             if not GROQ_API_KEY:
-                return "⚠️ Falta configurar `GROQ_API_KEY` en `.env` para poder usar Limusin GPT."
+                return "Falta configurar `GROQ_API_KEY` en `.env` para poder usar Limusin GPT."
             from groq import Groq
             client = Groq(api_key=GROQ_API_KEY)
             completion = client.chat.completions.create(
@@ -824,7 +832,7 @@ def call_llm(messages: list, view_context: str = "", filtered_table: str = "", t
             return completion.choices[0].message.content
         elif AI_PROVIDER == "anthropic":
             if not ANTHROPIC_API_KEY:
-                return "⚠️ Falta configurar `ANTHROPIC_API_KEY` en `.env` para poder usar Limusin GPT."
+                return "Falta configurar `ANTHROPIC_API_KEY` en `.env` para poder usar Limusin GPT."
             import anthropic
             client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
             message = client.messages.create(
@@ -834,7 +842,7 @@ def call_llm(messages: list, view_context: str = "", filtered_table: str = "", t
             return message.content[0].text
         elif AI_PROVIDER == "gemini":
             if not GEMINI_API_KEY:
-                return "⚠️ Falta configurar `GEMINI_API_KEY` en `.env` para poder usar Limusin GPT."
+                return "Falta configurar `GEMINI_API_KEY` en `.env` para poder usar Limusin GPT."
             from google import genai
             from google.genai import types
             client = genai.Client(api_key=GEMINI_API_KEY)
@@ -863,7 +871,7 @@ def call_llm(messages: list, view_context: str = "", filtered_table: str = "", t
                     response = client.models.generate_content(
                         model=GEMINI_MODEL, contents=gemini_contents, config=gemini_config,
                     )
-                    return response.text or "⚠️ La IA no devolvió texto (respuesta vacía). Prueba de nuevo."
+                    return response.text or "La IA no devolvió texto (respuesta vacía). Prueba de nuevo."
                 except Exception as e:
                     err_txt = str(e)
                     es_transitorio = any(code in err_txt for code in ("429", "RESOURCE_EXHAUSTED", "500", "503", "INTERNAL", "UNAVAILABLE"))
@@ -871,19 +879,20 @@ def call_llm(messages: list, view_context: str = "", filtered_table: str = "", t
                         time.sleep(2)
                         continue
                     raise
-        return f"⚠️ AI_PROVIDER desconocido: {AI_PROVIDER!r}"
+        return f"AI_PROVIDER desconocido: {AI_PROVIDER!r}"
     except Exception as e:
         err_name = type(e).__name__
         err_txt = str(e)
         if "RateLimit" in err_name or "429" in err_txt or "RESOURCE_EXHAUSTED" in err_txt:
-            return ("⚠️ Límite de peticiones a la IA alcanzado por ahora (cuota limitada por minuto). "
+            return ("Límite de peticiones a la IA alcanzado por ahora (cuota limitada por minuto). "
                      "Espera un momento y vuelve a preguntar.")
-        return f"⚠️ No se pudo contactar con la IA ahora mismo ({err_name}). Prueba de nuevo en un momento."
+        return f"No se pudo contactar con la IA ahora mismo ({err_name}). Prueba de nuevo en un momento."
 
 
 
 # ---------------------------------------------------------------- página
-st.set_page_config(page_title="Limousin España — Panel regional", page_icon="🐄", layout="wide")
+st.set_page_config(page_title="Limousin España — Panel regional", layout="wide")
+cowpro_marca.streamlit()
 
 
 @st.cache_data(show_spinner=False)
@@ -903,36 +912,36 @@ st.markdown(f"""
 
     .lim-header {{
         display: flex; align-items: center; gap: 18px;
-        background: linear-gradient(135deg, #ffffff 0%, #f3f6ec 100%);
-        border: 1px solid #e7e5df; border-radius: 16px;
+        background-color:#F8F8F8;
+        border: 1px solid #E8EAEA; border-radius: 8px;
         padding: 8px 22px; margin-bottom: 10px;
     }}
     .lim-header img {{ height: 40px; width: auto; flex-shrink: 0; }}
     .lim-header-title {{ font-size: 1.4rem; font-weight: 800; color: {INK}; line-height: 1.15; }}
-    .lim-header-sub {{ color: {MUTED}; font-size: 0.85rem; margin-top: 2px; }}
+    .lim-header-sub {{ color: {MUTED}; font-size: .875rem; margin-top: 2px; }}
 
     .lim-kpi-row {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 10px; }}
     .lim-kpi {{
-        background: #ffffff; border: 1px solid #e7e5df; border-left: 4px solid {BRAND_GREEN};
-        border-radius: 12px; padding: 8px 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        background: #ffffff; border: 1px solid #E8EAEA; border-left: 4px solid {BRAND_GREEN};
+        border-radius: 12px; padding: 8px 14px; 
     }}
     .lim-kpi.accent-purple {{ border-left-color: #7554bd; }}
     .lim-kpi.accent-teal {{ border-left-color: #1f8a7a; }}
     .lim-kpi-icon {{ font-size: 1.1rem; }}
     .lim-kpi-label {{ color: {MUTED}; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }}
     .lim-kpi-value {{ color: {INK}; font-size: 1.35rem; font-weight: 800; margin-top: 1px; }}
-    .lim-kpi-delta {{ color: #1f8a3a; font-size: 0.8rem; font-weight: 600; margin-top: 1px; }}
+    .lim-kpi-delta {{ color: #375218; font-size: .875rem; font-weight: 600; margin-top: 1px; }}
 
     .lim-card {{
-        background: #ffffff; border: 1px solid #e7e5df; border-radius: 14px;
+        background: #ffffff; border: 1px solid #E8EAEA; border-radius: 8px;
         padding: 10px 20px 6px; margin-bottom: 8px;
     }}
     .lim-card-title {{ font-size: 1.05rem; font-weight: 700; color: {INK}; margin-bottom: 2px; }}
-    .lim-card-sub {{ color: {MUTED}; font-size: 0.8rem; margin-bottom: 6px; }}
+    .lim-card-sub {{ color: {MUTED}; font-size: .875rem; margin-bottom: 6px; }}
 
     .lim-gpt-card {{
-        background: linear-gradient(180deg, #fffdf7 0%, #ffffff 55%); border: 1px solid #e7e5df;
-        border-radius: 16px; padding: 16px 18px; height: 100%;
+        background-color:#FFFFFF; border: 1px solid #E8EAEA;
+        border-radius: 8px; padding: 16px 18px; height: 100%;
     }}
     .lim-gpt-title {{
         font-weight: 800; font-size: 1.15rem; color: {INK};
@@ -940,16 +949,16 @@ st.markdown(f"""
     }}
     .lim-badge {{
         display: inline-block; background: {BRAND_GREEN}; color: #fff;
-        border-radius: 999px; padding: 1px 10px; font-size: 0.68rem; font-weight: 700;
+        border-radius: 999px; padding: 1px 10px; font-size: .75rem; font-weight: 700;
     }}
     .lim-reco-item {{
-        background: #ffffff; border: 1px solid #e7e5df; border-left: 3px solid {BRAND_GREEN};
-        border-radius: 10px; padding: 8px 10px; margin-bottom: 8px;
-        font-size: 0.82rem; line-height: 1.35; color: {INK};
+        background: #ffffff; border: 1px solid #E8EAEA; border-left: 3px solid {BRAND_GREEN};
+        border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
+        font-size: .875rem; line-height: 1.35; color: {INK};
     }}
     div[data-testid="stChatInput"] textarea {{ background: #fff; }}
     button[data-testid="stBaseButton-secondary"] {{
-        border-radius: 6px !important; font-size: 0.72rem !important; padding: 1px 8px !important;
+        border-radius: 6px !important; font-size: .75rem !important; padding: 1px 8px !important;
         min-height: 1.6rem !important; text-align: left !important; white-space: normal !important;
     }}
 
@@ -1018,7 +1027,7 @@ else:
 with col_drill:
     if ccaa_filter:
         st.write("")
-        st.markdown(f"📍 Provincias de: **{', '.join(ccaa_filter)}**")
+        st.markdown(f"Provincias de: **{', '.join(ccaa_filter)}**")
         if st.button("✕ Quitar filtro y volver a España"):
             st.session_state["ccaa_filter"] = []
             st.rerun()
@@ -1043,11 +1052,11 @@ with kpi_slot:
     st.markdown(f"""
 <div class="lim-kpi-row">
     <div class="lim-kpi accent-purple">
-        <div class="lim-kpi-label"><span class="lim-kpi-icon">🎯</span> Índice de parición medio</div>
+        <div class="lim-kpi-label"><span class="lim-kpi-icon"></span>Índice de parición medio</div>
         <div class="lim-kpi-value">{f"{kpis['paricion_media']:.1f}%" if kpis['paricion_media'] is not None else "—"}</div>
     </div>
     <div class="lim-kpi accent-purple">
-        <div class="lim-kpi-label"><span class="lim-kpi-icon">🏆</span> Mejor {unit_lbl} (parición)</div>
+        <div class="lim-kpi-label"><span class="lim-kpi-icon"></span>Mejor {unit_lbl} (parición)</div>
         <div class="lim-kpi-value">{kpis['mejor_paricion']['name'] if kpis['mejor_paricion'] is not None else "—"}</div>
         <div class="lim-kpi-delta">{f"↑ {kpis['mejor_paricion']['valor']:.1f}%" if kpis['mejor_paricion'] is not None else ""}</div>
     </div>
@@ -1056,12 +1065,12 @@ with kpi_slot:
         <div class="lim-kpi-value">{f"{kpis['interparto_medio']:.0f} días" if kpis['interparto_medio'] is not None else "—"}</div>
     </div>
     <div class="lim-kpi accent-teal">
-        <div class="lim-kpi-label"><span class="lim-kpi-icon">🏆</span> Mejor {unit_lbl} (interpartos)</div>
+        <div class="lim-kpi-label"><span class="lim-kpi-icon"></span>Mejor {unit_lbl} (interpartos)</div>
         <div class="lim-kpi-value">{kpis['mejor_interparto']['name'] if kpis['mejor_interparto'] is not None else "—"}</div>
         <div class="lim-kpi-delta">{f"↑ {kpis['mejor_interparto']['valor']:.0f} días" if kpis['mejor_interparto'] is not None else ""}</div>
     </div>
     <div class="lim-kpi">
-        <div class="lim-kpi-label"><span class="lim-kpi-icon">🐄</span> Nodrizas analizadas</div>
+        <div class="lim-kpi-label"><span class="lim-kpi-icon"></span>Nodrizas analizadas</div>
         <div class="lim-kpi-value">{kpis['total_hembras']:,}</div>
     </div>
 </div>
@@ -1101,7 +1110,7 @@ with col_main:
 
     col_rank, col_map = st.columns([1, 1.6], gap="medium")
     with col_rank:
-        st.markdown("**📊 Ranking**")
+        st.markdown("** Ranking**")
         # Con muchas filas (p.ej. las 39 provincias de España sin filtrar) el
         # ranking se alargaría mucho más que el mapa y rompería la extensión
         # de la vista. Se limita a VIS_HEIGHT con scroll interno; con pocas
@@ -1111,7 +1120,7 @@ with col_main:
         with st.container(height=VIS_HEIGHT):
             st.plotly_chart(render_ranking_chart(gran_key, metric_key, selected_keys), width="stretch")
     with col_map:
-        st.markdown("**🗺️ Distribución**")
+        st.markdown("** Distribución**")
         map_state = st.plotly_chart(
             render_interactive_map(gran_key, metric_key, selected_keys), width="stretch",
             config={"scrollZoom": False, "displayModeBar": False},
@@ -1119,10 +1128,10 @@ with col_main:
         )
 
     st.caption(f"* Muestra pequeña (&lt; {cfg['low_n_threshold']} {cfg['low_n_unit']}): tomar con cautela. "
-               "Gris: fuera del filtro o sin ganaderías Limousin. Fuente: Datos propios Ixorigue.")
+               "Gris: fuera del filtro o sin ganaderías Limousin. Fuente: Datos propios CowPro.")
     st.markdown("</div>", unsafe_allow_html=True)
 
-    with st.expander("📋 Ver tabla de datos"):
+    with st.expander("Ver tabla de datos"):
         df_show = build_metric_df(gran_key, metric_key, selected_keys).drop(columns=["key"]).rename(columns={
             "name": gran["unit_label"].capitalize(), "valor": cfg["axis_label"], "n": cfg["n_label"],
             "pct_365": "% partos <365 días",
@@ -1140,9 +1149,9 @@ with col_reco:
     st.markdown('<div class="lim-gpt-card">', unsafe_allow_html=True)
     title_col, refresh_col = st.columns([3, 1])
     with title_col:
-        st.markdown('<div class="lim-gpt-title">📌 Recomendaciones</div>', unsafe_allow_html=True)
+        st.markdown('<div class="lim-gpt-title">Recomendaciones</div>', unsafe_allow_html=True)
     with refresh_col:
-        refresh_clicked = st.button("🔄", key="refresh_reco", help="Refrescar con otro enfoque")
+        refresh_clicked = st.button("↻", key="refresh_reco", help="Refrescar con otro enfoque")
 
     reco_angle = st.session_state.get("reco_angle", 0)
     if refresh_clicked:
@@ -1175,7 +1184,7 @@ with col_toggle:
     st.write("")
     st.write("")
     st.button(
-        "◂" if gpt_open else "💬", key="toggle_gpt", help="Mostrar/ocultar Limusin GPT",
+        "◂" if gpt_open else "Chat", key="toggle_gpt", help="Mostrar/ocultar Limusin GPT",
         use_container_width=True, on_click=_toggle_gpt_open,
     )
 
@@ -1192,7 +1201,7 @@ if gran_key == "ccaa" and map_state and map_state.get("selection", {}).get("poin
 if col_gpt is not None:
     with col_gpt:
         st.markdown('<div class="lim-gpt-card">', unsafe_allow_html=True)
-        st.markdown('<div class="lim-gpt-title">🐮 Limusin GPT <span class="lim-badge">BETA</span></div>', unsafe_allow_html=True)
+        st.markdown('<div class="lim-gpt-title">Limusin GPT <span class="lim-badge">BETA</span></div>', unsafe_allow_html=True)
         st.caption("Agente IA especializado en producción de ganaderías cárnicas.")
 
         if "limusin_chat" not in st.session_state:

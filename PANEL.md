@@ -16,6 +16,7 @@
 Panel interactivo (Streamlit) con mapas por Comunidad Autónoma/provincia de índice de parición y espacio interpartos (año natural 2025), más "Limusin GPT": un agente conversacional especializado en producción de ganaderías cárnicas que responde preguntas sobre estos datos.
 
 ### Hitos
+- 2026-12-11 | Aplicado el diseño CowPro a todo el código del proyecto (Figtree, colores, tamaños, sin sombras, degradados ni emojis) y retirados los logos antiguos
 - 2026-12-11 | Adoptada la marca CowPro: nombre y logo sustituidos en los textos visibles del código (sin ejecutar los informes)
 
 ## Reglas de actualización (obligatorias para quien trabaje en este proyecto, incluido Claude)
